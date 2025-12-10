@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>IMDb Rating Predictor</title>
+
+    <!-- Google Font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(rgba(5, 10, 20, 0.8), rgba(5, 10, 20, 0.8)),
+          url("https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1950&q=80")
+            no-repeat center center fixed;
+        background-size: cover;
+        margin: 0;
+        padding: 0;
+        color: #fff;
+      }
+
+      .overlay {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 45px;
+        border-radius: 22px;
+        max-width: 550px;
+        width: 92%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(18px);
+        animation: fadeIn 1s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(25px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h2 {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 25px;
+        letter-spacing: 0.5px;
+        color: #d4af37; /* Premium Gold */
+      }
+
+      h3 {
+        color: #d4af37;
+        text-align: center;
+        margin-top: 25px;
+      }
+
+      label {
+        font-size: 15px;
+        font-weight: 600;
+        margin-top: 15px;
+        display: block;
+        color: #e6e6e6;
+      }
+
+      input[type="number"] {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        margin-top: 8px;
+        font-size: 16px;
+        outline: none;
+        transition: 0.3s;
+      }
+
+      input[type="number"]:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 8px rgba(212, 175, 55, 0.4);
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        font-size: 17px;
+        background: linear-gradient(135deg, #d4af37, #b8952d);
+        border: none;
+        border-radius: 14px;
+        color: #0d1b2a;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 20px;
+      }
+
+      button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+      }
+
+      .result-card {
+        margin-top: 40px;
+        padding: 28px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        animation: fadeIn 0.8s ease-out;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 18px;
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        text-align: center;
+      }
+
+      th {
+        background: rgba(212, 175, 55, 0.25);
+        color: #ffd;
+      }
+
+      tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      img {
+        width: 100%;
+        border-radius: 15px;
+        margin-top: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="overlay">
+      <div class="container">
+        <h2>🎬 IMDb Rating Predictor</h2>
+
+        <form method="POST" action="/predict">
+          <label>Duration (minutes):</label>
+          <input
+            type="number"
+            name="duration"
+            placeholder="Enter movie duration"
+            required
+          />
+
+          <label>Budget ($):</label>
+          <input
+            type="number"
+            name="budget"
+            placeholder="Enter movie budget"
+            required
+          />
+
+          <button type="submit">Predict IMDb Score</button>
+        </form>
+
+        {% if prediction %}
+        <div class="result-card">
+          <h3>Predicted IMDb Score: {{ prediction }}</h3>
+
+          <h3>📊 Duration vs Predicted Score</h3>
+          <img src="data:image/png;base64,{{ plot_data }}" alt="Scatter Plot" />
+
+          <h3>🏆 Top 10 Predicted Movies</h3>
+
+          <table>
+            <tr>
+              <th>Movie Title</th>
+              <th>Duration</th>
+              <th>Budget</th>
+              <th>Predicted Score</th>
+            </tr>
+            {% for movie in top_10 %}
+            <tr>
+              <td>{{ movie[0] }}</td>
+              <td>{{ movie[1] }}</td>
+              <td>${{ movie[2] }}</td>
+              <td>{{ movie[3] | round(2) }}</td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

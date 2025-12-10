@@ -1,0 +1,6 @@
+app
+pandas
+scikit-learn
+joblib
+matplotlib
+gunicorn
